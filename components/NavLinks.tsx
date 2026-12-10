@@ -8,6 +8,7 @@ const LINKS = [
   { href: "/advanced", label: "Advanced Search", page: "/advanced" },
   { href: "/advisor", label: "AI Advisor", page: "/advisor" },
   { href: "/pricing", label: "Pricing", page: "/pricing" },
+  { href: "/about", label: "About", page: "/about" },
 ];
 
 export default function NavLinks() {

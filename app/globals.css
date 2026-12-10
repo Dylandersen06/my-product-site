@@ -3045,6 +3045,50 @@ details[open] > .cost-head::after,
   justify-content: center;
   padding-block: 48px 72px;
 }
+.about-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 760px;
+  padding-block: 48px 72px;
+}
+.about-page h1 {
+  font-size: clamp(2rem, 5vw, 2.8rem);
+  letter-spacing: -0.03em;
+}
+.about-page .eyebrow,
+.about-page .lead {
+  margin-bottom: 0;
+}
+.about-page .lead {
+  max-width: none;
+}
+.about-features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+.about-features li {
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.about-features h2 {
+  font-size: 1.05rem;
+  margin-bottom: 6px;
+}
+.about-features p {
+  color: var(--brand-muted);
+  font-size: var(--fs-sm);
+}
+.about-signoff {
+  font-weight: 600;
+  color: var(--brand-muted);
+}
 .account-page {
   display: flex;
   flex-direction: column;
