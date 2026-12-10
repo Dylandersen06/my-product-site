@@ -48,6 +48,41 @@ async function lockDown(clerk: Clerk, demo: User): Promise<void> {
   if (demo.publicMetadata.demo !== true) await clerk.users.updateUserMetadata(demo.id, { publicMetadata: { demo: true } });
 }
 
+const TITLE = "Try CarMatch AI by Dylan Andersen";
+const DESCRIPTION =
+  "Tell it about your life and it recommends the cars that fit, with safety, reliability and the real cost to own. Free demo, no sign-up.";
+
+const escapeHtml = (text: string) =>
+  text.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] ?? c);
+
+/** The page /demo serves: link-preview tags for this link, and a script that moves on to /demo-start. */
+function entryPage(shareUrl: string, next: string): string {
+  const script = JSON.stringify(next).replace(/</g, "\\u003c");
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeHtml(TITLE)}</title>
+<meta name="description" content="${escapeHtml(DESCRIPTION)}">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:title" content="${escapeHtml(TITLE)}">
+<meta property="og:description" content="${escapeHtml(DESCRIPTION)}">
+<meta property="og:url" content="${escapeHtml(shareUrl)}">
+<link rel="canonical" href="${escapeHtml(shareUrl)}">
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b2a1c;color:#fffaeb;font:16px/1.5 system-ui,sans-serif;text-align:center}</style>
+</head>
+<body>
+<main>
+<p>Opening the CarMatch AI demo…</p>
+<noscript><p>Please turn on JavaScript to open the demo.</p></noscript>
+</main>
+<script>location.replace(${script});</script>
+</body>
+</html>`;
+}
+
 export async function GET(request: Request) {
   const url = new URL(request.url);
   if (!keyMatches(url.searchParams.get("key"))) return new Response("Not found", { status: 404 });
@@ -68,9 +103,17 @@ export async function GET(request: Request) {
     // and that page wipes them from the address bar at once. If the ticket has
     // already been used or has expired (a refresh, the back button, a reopened
     // tab), it comes back here for a fresh one instead of showing an error.
-    const start = new URL("/demo-start", url.origin);
-    start.hash = new URLSearchParams({ t: token, k: url.searchParams.get("key") ?? "" }).toString();
-    return new Response(null, { status: 307, headers: { Location: start.toString(), "Cache-Control": "no-store" } });
+    //
+    // This is a small page that moves on with JavaScript rather than an HTTP
+    // redirect. Link previewers (LinkedIn, iMessage, Slack) don't run JavaScript,
+    // so they stop here and keep this link, instead of saving the address of a
+    // page holding a one-time ticket, which would have expired by the time
+    // anyone clicked it.
+    const key = url.searchParams.get("key") ?? "";
+    const start = `/demo-start#${new URLSearchParams({ t: token, k: key })}`;
+    return new Response(entryPage(`${url.origin}/demo?key=${encodeURIComponent(key)}`, start), {
+      headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
+    });
   } catch (error) {
     console.error("demo link failed", error instanceof Error ? error.message : error);
     return new Response("Couldn't open the demo. Please try again.", { status: 502 });
