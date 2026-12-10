@@ -63,11 +63,14 @@ export async function GET(request: Request) {
     await lockDown(clerk, demo);
     const { token } = await clerk.signInTokens.createSignInToken({ userId: demo.id, expiresInSeconds: TOKEN_SECONDS });
 
-    // Clerk's <SignIn /> on our /sign-in page spends the ticket and logs the visitor in.
-    const signIn = new URL("/sign-in", url.origin);
-    signIn.searchParams.set("__clerk_ticket", token);
-    signIn.searchParams.set("redirect_url", "/#background");
-    return Response.redirect(signIn, 307);
+    // /demo-start spends the ticket in the browser and logs the visitor in. The
+    // ticket and key go in the #fragment, which browsers never send to a server,
+    // and that page wipes them from the address bar at once. If the ticket has
+    // already been used or has expired (a refresh, the back button, a reopened
+    // tab), it comes back here for a fresh one instead of showing an error.
+    const start = new URL("/demo-start", url.origin);
+    start.hash = new URLSearchParams({ t: token, k: url.searchParams.get("key") ?? "" }).toString();
+    return new Response(null, { status: 307, headers: { Location: start.toString(), "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("demo link failed", error instanceof Error ? error.message : error);
     return new Response("Couldn't open the demo. Please try again.", { status: 502 });
