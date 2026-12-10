@@ -51,6 +51,12 @@ After each reply, `lib/advisor-verify.ts` checks the cars, trims and features it
 
 **Cost controls** (`lib/advisor-limits.ts`, enforced on the server): 800 characters per message, 10 questions per chat, a 4,000-token limit per reply (including hidden reasoning), low effort, and 20 requests per visitor per 10 minutes. That last limit is per server instance, so also set a spend limit in the Anthropic Console, which is the real ceiling. The catalog in the system prompt uses prompt caching, so repeat requests pay about a tenth of the input price for it. Each request logs its token usage (never message content).
 
+## Demo link
+
+`/demo?key=…` logs a visitor straight into the shared demo account (`demo@demo.com`, monthly plan) and opens the AI advisor, with no password and no payment. It is off until you set `DEMO_KEY_LINK` (on Vercel: Settings → Environment Variables) to a long random value, and the link's `key` must match it. Create the demo account first with `node scripts/setup-demo-account.mjs`. To turn the link off, change or remove `DEMO_KEY_LINK`. Everyone using the link shares one account, so their saved cars and chats mix, and the Anthropic spend limit still applies.
+
+Visitors can't change the demo account's login details. It is marked `{ "demo": true }` in public metadata, so the header shows a plain "Demo account / Log out" menu instead of Clerk's account menu, and the account page has no link to settings. Self-deletion is off for that user. Each time the link is opened, `/demo` also removes any email address or phone number someone added and resets the primary email. Clerk's API is still reachable from a browser's developer console, so someone determined could change the password. That doesn't affect the link, which needs no password; re-run the setup script to restore it.
+
 ## 5-Year Cost to Own
 
 Every result card estimates depreciation, fuel or charging, insurance, maintenance and taxes and fees, with a 5-year total and monthly cost. Miles per year defaults to 12,000 and can be edited on the results. Results can be sorted by lowest cost to own. Every result card links to the car's details page (`/cars/[id]`). The assumptions are constants at the top of `lib/ownership.ts`. These are modeled estimates, not quotes, and exclude loan interest.

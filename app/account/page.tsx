@@ -48,6 +48,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   const email = user.primaryEmailAddress?.emailAddress ?? user.emailAddresses[0]?.emailAddress ?? "";
   const name = user.firstName || email.split("@")[0] || "there";
   const access = accessFrom(user.publicMetadata);
+  const isDemo = user.publicMetadata.demo === true;
   const hasBilling = typeof user.privateMetadata.stripeCustomerId === "string";
   const planName = access.plan ? OFFERS[access.plan].name : "Free";
   const saved = savedCarsAvailable() ? await listSavedCars(user.id) : null;
@@ -101,7 +102,9 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           </SignOutButton>
         </div>
         <p className="field-hint">
-          To change your name, email or password, use the account menu (your picture or initial, top right).
+          {isDemo
+            ? "This is a shared demo account, so its login details can't be changed."
+            : "To change your name, email or password, use the account menu (your picture or initial, top right)."}
         </p>
         {saved && <SavedCars saved={saved} />}
       </div>
