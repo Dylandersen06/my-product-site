@@ -5,8 +5,8 @@ export const dynamic = "force-dynamic";
 
 // A link that logs the visitor straight into the shared demo account, which has
 // the monthly plan (see scripts/setup-demo-account.mjs), so they can try the AI
-// advisor without a password or a payment. It lands on /about, which explains the
-// project and links to the advisor:
+// advisor without a password or a payment. It lands on the homepage's
+// "Our background" section (/#background), which explains the project:
 //
 //   https://<your site>/demo?key=<DEMO_KEY_LINK>
 //
@@ -66,7 +66,7 @@ export async function GET(request: Request) {
     // Clerk's <SignIn /> on our /sign-in page spends the ticket and logs the visitor in.
     const signIn = new URL("/sign-in", url.origin);
     signIn.searchParams.set("__clerk_ticket", token);
-    signIn.searchParams.set("redirect_url", "/about");
+    signIn.searchParams.set("redirect_url", "/#background");
     return Response.redirect(signIn, 307);
   } catch (error) {
     console.error("demo link failed", error instanceof Error ? error.message : error);
