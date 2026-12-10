@@ -3028,6 +3028,18 @@ details[open] > .cost-head::after,
 .nav-login:hover {
   border-bottom-color: var(--signal);
 }
+.demo-account {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+.demo-logout {
+  background: none;
+  border-top: 0;
+  border-inline: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
 .auth-page {
   display: flex;
   justify-content: center;
