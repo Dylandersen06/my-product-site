@@ -253,7 +253,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Raw
         </div>
       </section>
 
-      <section className="about-paper" aria-labelledby="about-title">
+      <section id="background" className="about-paper" aria-labelledby="about-title">
         <div className="container about">
           <h2 id="about-title" className="section-title">
             Our background
