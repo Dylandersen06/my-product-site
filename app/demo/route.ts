@@ -7,10 +7,10 @@ export const dynamic = "force-dynamic";
 // the monthly plan (see scripts/setup-demo-account.mjs), so they can try the AI
 // advisor without a password or a payment:
 //
-//   https://<your site>/demo?key=<DEMO_LINK_KEY>
+//   https://<your site>/demo?key=<DEMO_KEY_LINK>
 //
-// Off unless DEMO_LINK_KEY is set, and the key must match, so only people you
-// give the link to can use it. Change or remove DEMO_LINK_KEY to turn it off.
+// Off unless DEMO_KEY_LINK is set, and the key must match, so only people you
+// give the link to can use it. Change or remove DEMO_KEY_LINK to turn it off.
 // Visitors get no way to change the account's email, password or other login
 // details from the site (see lockDown below and components/AccountControls.tsx).
 
@@ -18,7 +18,7 @@ const DEMO_EMAIL = process.env.DEMO_EMAIL ?? "demo@demo.com";
 const TOKEN_SECONDS = 120; // just long enough for the redirect to the login page
 
 function keyMatches(given: string | null): boolean {
-  const expected = process.env.DEMO_LINK_KEY;
+  const expected = process.env.DEMO_KEY_LINK;
   if (!expected || !given) return false;
   const a = Buffer.from(given);
   const b = Buffer.from(expected);
